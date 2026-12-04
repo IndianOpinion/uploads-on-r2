@@ -6,6 +6,21 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Origin subrequests (fallback, pass and hop) now always use redirect mode
+  `manual`, so an origin `3xx` and its `Location` reach the client as they
+  are. Before, the mode was inherited from the incoming request: right in
+  the Workers runtime, which gives incoming requests `manual`, but a caller
+  of the exported `handleRequest` with a default `Request` had redirects
+  followed inside the Worker (#4).
+
+### Documentation
+
+- README, PRD case 54 and ARCHITECTURE say that origin redirects are passed
+  through, and that with `ORIGIN_OVERRIDE` set a `Location` naming the
+  override host is not rewritten (#4).
+
 ## [0.1.0] - 2026-11-14
 
 ### Added

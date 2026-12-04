@@ -113,7 +113,7 @@ async function route(state: State, env: Env): Promise<Response> {
   if (request.headers.has(config.hopHeader)) {
     // Already a fallback subrequest: go straight to the origin, unchanged,
     // never through the override, so a loop ends here.
-    return passThrough(state, request);
+    return passThrough(state, manualRedirect(request));
   }
   if (key.tooLong) {
     return pass(state);
@@ -145,12 +145,22 @@ async function route(state: State, env: Env): Promise<Response> {
 // ---------------------------------------------------------------------------
 // Origin
 
+/**
+ * Never follow an origin redirect: the client gets the origin's own 3xx and
+ * `Location` (cases 52, 54). The runtime gives an incoming request redirect
+ * mode "manual", but a Request built by a caller of `handleRequest` defaults
+ * to "follow", so the mode is set here rather than inherited.
+ */
+function manualRedirect(request: Request): Request {
+  return request.redirect === "manual" ? request : new Request(request, { redirect: "manual" });
+}
+
 function originRequest(state: State): Request {
   const { request, url, config } = state;
   const target = config.originOverride === null ? request.url : config.originOverride + url.pathname + url.search;
   const outbound = new Request(target, request);
   outbound.headers.set(config.hopHeader, "1");
-  return outbound;
+  return manualRedirect(outbound);
 }
 
 async function passThrough(state: State, outbound: Request): Promise<Response> {

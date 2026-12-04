@@ -292,7 +292,11 @@ Only a single range in the `bytes` unit is honoured.
     origin is what served this URL before the Worker existed.
 54. The origin's `cache-control`, `set-cookie` and every other header are
     left as they are. Images the origin generates on demand keep the
-    origin's caching rules.
+    origin's caching rules. An origin redirect is not followed: the
+    subrequest uses redirect mode `manual` whatever the incoming request's
+    mode, so the client gets the origin's `3xx` and its `Location` unchanged.
+    With an origin override set, a `Location` that names the override host
+    is passed through as well (whether to rewrite it is an open question).
 55. A `404` from the origin is returned as is. The Worker does not invent
     its own 404 for a miss.
 56. If the fallback fetch itself throws (origin unreachable, DNS failure),
@@ -557,6 +561,8 @@ mock. Each test names the case it covers.
 | T52 | 52 | R2 miss: origin mock receives method, Range, If-None-Match and query; response status and headers kept, source `origin` |
 | T53 | 53 | an R2 binding that throws produces a fallback |
 | T54 | 54 | origin `cache-control` and `set-cookie` reach the client unchanged |
+| T54a | 54 | origin `301` reaches the client with its `Location`; every origin subrequest (fallback, pass, hop) uses redirect mode `manual`, even when the incoming request says `follow` |
+| T54b | 54 | with `ORIGIN_OVERRIDE`, an origin redirect keeps the override host in `Location` |
 | T55 | 55 | origin 404 is returned with origin body |
 | T56 | 56 | origin fetch that throws gives 502, no-store, source `origin-error` |
 | T57 | 57 | a request carrying the hop header is passed with no R2 read; fallback subrequests carry the hop header |
