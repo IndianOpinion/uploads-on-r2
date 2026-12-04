@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    name: Worker (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Wrangler 4 and Miniflare need Node 22.12 or later, so Node 20 is not in the matrix.
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      # Bundles and validates wrangler.toml without an account. Never a real deploy.
+      - run: npm run build
+        env:
+          WRANGLER_SEND_METRICS: "false"
+
+  sync-script:
+    name: Sync script (shellcheck, bats)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck bats
+      - run: shellcheck scripts/*.sh examples/*.sh
+      - run: bats test/sh
