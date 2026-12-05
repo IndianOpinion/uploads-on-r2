@@ -229,3 +229,11 @@ Details and reasons:
     internal marker header, and a lookup that returns an unmarked entry (or
     a non-`200`) is treated as a miss. The marker is never sent to clients,
     because responses are rebuilt from the cached validators.
+17. **Origin redirects are never followed.** Every origin subrequest is
+    built with redirect mode `manual`. The runtime already gives an incoming
+    request that mode, but `handleRequest` is exported, and a `Request`
+    built by its caller defaults to `follow`, which would make the Worker
+    fetch the redirect target and serve it under the original URL. Setting
+    the mode keeps cases 52 and 54 true for every caller. `Location` itself
+    is passed through unchanged, including the override host when
+    `ORIGIN_OVERRIDE` is set.

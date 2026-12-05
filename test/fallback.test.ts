@@ -99,6 +99,34 @@ describe("4.9 origin fallback", () => {
     expect(h.origin.requests[1]?.url).toBe("https://origin.example.net/base/about/?x=1");
   });
 
+  it("T54a: an origin redirect reaches the client as is and is never followed by the Worker", async () => {
+    const h = await harness();
+    h.origin.handler = () =>
+      new Response(null, { status: 301, headers: { location: "https://example.com/wp-content/uploads/new.jpg" } });
+    // The default Request redirect mode is "follow"; the runtime gives a
+    // Worker's incoming request "manual". The subrequest must not depend on it.
+    for (const redirect of ["follow", "manual"] as const) {
+      const res = await h.run(PREFIX + "moved.jpg", { redirect });
+      expect(res.status).toBe(301);
+      expect(res.headers.get("location")).toBe("https://example.com/wp-content/uploads/new.jpg");
+      expect(res.headers.get(SOURCE)).toBe("origin");
+    }
+    const passed = await h.run("/about/", { redirect: "follow" });
+    expect(passed.status).toBe(301);
+    const hop = await h.run(PREFIX + "a.jpg", { redirect: "follow", headers: { "x-uploads-hop": "1" } });
+    expect(hop.status).toBe(301);
+    expect(h.origin.requests.map((r) => r.redirect)).toEqual(["manual", "manual", "manual", "manual"]);
+  });
+
+  it("T54b: with ORIGIN_OVERRIDE an origin redirect keeps the override host in Location (case 54)", async () => {
+    const h = await harness({ ORIGIN_OVERRIDE: "https://origin.example.net" });
+    h.origin.handler = (r) =>
+      new Response(null, { status: 302, headers: { location: new URL("/wp-content/uploads/new.jpg", r.url).href } });
+    const res = await h.run(PREFIX + "moved.jpg");
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("https://origin.example.net/wp-content/uploads/new.jpg");
+  });
+
   it("T60: the three 404 sources are distinguishable by the source header", async () => {
     const h = await harness({ NEGATIVE_CACHE_SECONDS: "0" });
     h.origin.handler = (r) =>

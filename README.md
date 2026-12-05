@@ -130,6 +130,8 @@ Every request goes through the same fixed steps:
    background.
 8. **Fallback.** A miss or an R2 error goes to the origin, and the origin's
    response comes back as it is. If the origin is unreachable: `502`.
+   Origin redirects are never followed: the client gets the origin's own
+   `3xx` and `Location`.
 
 The `x-uploads-source` header says which path answered: `r2`, `edge-cache`,
 `origin`, `origin-error`, `deny` or `negative-cache`. Passed responses carry
@@ -203,6 +205,10 @@ Notes:
 - Objects stored with a `content-encoding` are served as stored but not
   written to the edge cache.
 - No Unicode normalisation: keys must match the file names byte for byte.
+- With `ORIGIN_OVERRIDE` set, an origin redirect whose `Location` names the
+  override host sends the client to that host, past the Worker, and shows
+  the host to the client. `Location` is not rewritten. Keep the override for
+  testing, as documented.
 
 ## FAQ
 
