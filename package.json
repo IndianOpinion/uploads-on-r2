@@ -18,16 +18,16 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.8.0",
-    "@cloudflare/workers-types": "5.20261112.1",
+    "@cloudflare/vitest-plugin": "1.10.4",
+    "@cloudflare/workers-types": "5.20261207.1",
     "@eslint/js": "10.0.1",
-    "eslint": "10.14.0",
-    "prettier": "3.10.0",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
     "smol-toml": "1.9.1",
-    "typescript": "5.9.3",
-    "typescript-eslint": "8.72.2",
-    "vitest": "4.1.12",
-    "wrangler": "4.160.1"
+    "typescript": "7.0.2",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.1"
   },
   "repository": {
     "type": "git",
