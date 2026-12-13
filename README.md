@@ -99,8 +99,10 @@ invalid value is replaced by its default and logged once per isolate.
 | `HOP_HEADER`              | `x-uploads-hop`                                   | Loop-guard header name.                                                                                          |
 
 Built-in deny prefixes, which cannot be removed: `wp-personal-data-exports/`,
-`wc-logs/`, `woocommerce_uploads/`, `wpcf7_uploads/`. They also apply under
-a multisite `sites/<n>/` folder.
+`wc-logs/`, `woocommerce_uploads/`, `wpcf7_uploads/`, `audio-to-post/`. They
+also apply under a multisite `sites/<n>/` folder. A hidden folder (a name
+starting with `.`, such as a plugin's `.chunks/` cache) is denied at any
+depth.
 
 Example: keep images immutable for a year, but let PDFs (which editors
 sometimes replace in place) refresh daily.
@@ -117,7 +119,8 @@ Every request goes through the same fixed steps:
 1. **Path.** Not under `PUBLIC_PREFIX`: passed to the origin untouched.
 2. **Key.** The rest of the path is percent-decoded once. Bad escapes,
    control characters, backslashes, empty, `.` or `..` segments: 404.
-3. **Deny.** The decoded, lower-cased key starts with a deny prefix: 404,
+3. **Deny.** The decoded, lower-cased key starts with a deny prefix, or has
+   a hidden folder (a segment starting with `.`) anywhere: 404,
    `no-store`, for every method. R2, the cache and the origin are never asked.
 4. **Loop guard.** A request carrying the hop header goes straight to the origin.
 5. **Method and extension.** Only `GET` and `HEAD` of a media extension go
@@ -142,8 +145,8 @@ design decision.
 
 `scripts/sync-uploads.sh` runs on the origin and copies media into the
 bucket with rclone. It copies and never deletes, copies only media
-extensions, skips the private folders, and sets the content type by
-extension.
+extensions, skips the private folders and every hidden folder or file
+(a name starting with `.`), and sets the content type by extension.
 
 ```sh
 scripts/sync-uploads.sh \

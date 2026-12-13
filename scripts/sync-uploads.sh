@@ -14,7 +14,7 @@ set -euo pipefail
 
 readonly DEFAULT_EXTENSIONS="jpg,jpeg,png,gif,webp,avif,svg,mp4,webm,mp3,pdf"
 readonly DEFAULT_MIN_VERSION="1.63.0"
-readonly BUILT_IN_DENY="wp-personal-data-exports wc-logs woocommerce_uploads wpcf7_uploads"
+readonly BUILT_IN_DENY="wp-personal-data-exports wc-logs woocommerce_uploads wpcf7_uploads audio-to-post"
 
 usage() {
   cat <<'USAGE'
@@ -135,9 +135,11 @@ main() {
     exit 2
   fi
 
-  # Filters: private folders first (at the root and under multisite
+  # Filters: hidden folders and files at any depth (a name starting with
+  # '.', such as a plugin's .chunks cache; WordPress never gives an upload
+  # such a name), private folders (at the root and under multisite
   # sites/<n>/), then the media extensions, then exclude everything else.
-  local -a filters=()
+  local -a filters=(--filter "- .*/**" --filter "- .*")
   local name
   for name in $BUILT_IN_DENY "${extra_deny[@]+"${extra_deny[@]}"}"; do
     name="${name#/}"

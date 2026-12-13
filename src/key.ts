@@ -64,9 +64,16 @@ export function normaliseKey(rawPath: string, config: Config): KeyResult {
       return { kind: "deny", reason: "bad-char" };
     }
   }
-  for (const segment of relativeKey.split("/")) {
+  const segments = relativeKey.split("/");
+  for (const [i, segment] of segments.entries()) {
     if (segment === "" || segment === "." || segment === "..") {
       return { kind: "deny", reason: "bad-segment" };
+    }
+    // A hidden folder, such as a plugin's private `.chunks/` cache, at any
+    // depth. WordPress never names an upload folder so. A hidden final name
+    // (`.htaccess`) has no extension and is passed to the origin (case 17).
+    if (i < segments.length - 1 && segment.startsWith(".")) {
+      return { kind: "deny", reason: "private" };
     }
   }
   if (isDenied(relativeKey, config.denyPrefixes)) {

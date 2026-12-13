@@ -8,6 +8,13 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Private plugin folders are no longer synced or served by default. The
+  built-in deny list now has `audio-to-post/` (private recordings and
+  transcripts), and both the Worker and `sync-uploads.sh` refuse hidden
+  folders at any depth, such as the `.chunks/` audio cache under
+  `read-aloud/` or at the uploads root, including under `sites/<n>/`. The
+  sync script also skips hidden files. Objects already copied are not
+  removed from the bucket; the Worker no longer serves them (#11).
 - Origin subrequests (fallback, pass and hop) now always use redirect mode
   `manual`, so an origin `3xx` and its `Location` reach the client as they
   are. Before, the mode was inherited from the incoming request: right in
