@@ -60,12 +60,17 @@ export const DEFAULT_MEDIA_EXTENSIONS: readonly string[] = [
   "mp3",
   "pdf",
 ];
-/** Private WordPress upload directories. Configuration can add to this list, never remove from it. */
+/**
+ * Private WordPress upload directories. Configuration can add to this list,
+ * never remove from it. Hidden folders and files (a segment starting with
+ * `.`) are denied separately, at any depth.
+ */
 export const BUILT_IN_DENY_PREFIXES: readonly string[] = [
   "wp-personal-data-exports/",
   "wc-logs/",
   "woocommerce_uploads/",
   "wpcf7_uploads/",
+  "audio-to-post/",
 ];
 export const DEFAULT_BROWSER_CACHE_CONTROL = "public, max-age=31536000, immutable";
 export const DEFAULT_EDGE_CACHE_MAX_BYTES = 64 * 1024 * 1024;

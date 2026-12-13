@@ -127,7 +127,10 @@ runs before the method check so that no method can reach a private path.
    `cache-control: no-store`, `x-content-type-options: nosniff`, source
    header `deny`. Built-in deny prefixes, which cannot be removed:
    `wp-personal-data-exports/`, `wc-logs/`, `woocommerce_uploads/`,
-   `wpcf7_uploads/`. The operator may add more (section 7). Because the
+   `wpcf7_uploads/`, `audio-to-post/`. A key with a hidden folder (a
+   segment other than the last that starts with `.`, such as `.chunks/`)
+   is denied the same way, at any depth. The operator may add more
+   (section 7). Because the
    comparison is on the decoded, lower-cased key, `WC-LOGS/x.jpg` and
    `%77c-logs/x.jpg` are denied.
 9. Cases 3 to 6 use the same 404 response as case 8. A malformed key is

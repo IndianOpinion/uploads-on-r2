@@ -120,6 +120,32 @@ describe("4.2 key normalisation", () => {
     expect(h.origin.requests).toHaveLength(0);
   });
 
+  it("T8b: hidden folders and plugin private folders are denied at any depth (#11)", async () => {
+    const h = await harness();
+    const paths = [
+      "audio-to-post/c5dce7ba0d229f7e028f4d72882313a7.mp3",
+      "audio-to-post/transcripts/run-1.json",
+      "sites/2/audio-to-post/a.mp3",
+      ".chunks/7/f6e0b7c1.mp3",
+      "read-aloud/.chunks/7/f6e0b7c1.mp3",
+      "sites/2/read-aloud/.chunks/7/f6e0b7c1.mp3",
+      "%2echunks/7/a.mp3",
+    ];
+    for (const path of paths) {
+      await h.seed(decodeURIComponent(path), "secret");
+      const res = await h.run(PREFIX + path);
+      expect(res.status, path).toBe(404);
+      expect(res.headers.get(SOURCE), path).toBe("deny");
+    }
+    expect(h.bucket.count()).toBe(0);
+    expect(h.origin.requests).toHaveLength(0);
+
+    // Public siblings still serve.
+    await h.seed("read-aloud/7/a.mp3", "audio");
+    const ok = await h.run(PREFIX + "read-aloud/7/a.mp3");
+    expect(ok.status).toBe(200);
+  });
+
   it("T9: extra deny prefixes add to the built-in list", async () => {
     const h = await harness({ EXTRA_DENY_PREFIXES: "private-stuff/, /Backups/" });
     for (const path of ["private-stuff/a.jpg", "backups/a.jpg", "wc-logs/a.jpg"]) {

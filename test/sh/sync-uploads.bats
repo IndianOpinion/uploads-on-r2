@@ -37,6 +37,9 @@ run_sync() {
     [[ "$line" == *"- /sites/*/wc-logs/**"* ]]
     [[ "$line" == *"- /woocommerce_uploads/**"* ]]
     [[ "$line" == *"- /wpcf7_uploads/**"* ]]
+    [[ "$line" == *"- /audio-to-post/**"* ]]
+    [[ "$line" == *"- /sites/*/audio-to-post/**"* ]]
+    [[ "$line" == *"--filter - .*/** --filter - .* "* ]]
     [[ "$line" == *"--filter - *" || "$line" == *"--filter - * --header-upload"* ]]
   done <"$LOG"
   grep -q -- '+ \*.jpg --filter - \* --header-upload Content-Type: image/jpeg' "$LOG"
